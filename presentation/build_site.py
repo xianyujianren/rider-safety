@@ -25,51 +25,46 @@ SECTIONS = [
          num="01", kicker="骑手端 · 首页",
          title="一屏就给出结论",
          lead="50 分 / 高风险 / 一句能行动的建议。不推送、不弹窗、不打断骑行。",
-         facts=[("16", "条今日事件"), ("3", "条仅提示"), ("11-30", "数据日期")]),
+         facts=[("16", "条今日事件"), ("3", "条仅提示"), ("11-30", "数据日期")],
+         cards=[("只打扰一次", "首页一张卡，骑行中零打扰"), ("样本不足不硬评", "少于 3 天显示灰卡"),
+                ("不排名不曝光", "分数只给本人与本站站长")]),
     dict(kind="split", id="p2", tone="amber", pos="right", shot="rider-status.png",
          num="02", kicker="骑手端 · 安全状态",
          title="每扣一分都翻得到证据",
          lead="四维加权 100 分：行为 40 · 疲劳 30 · 趋势 20 · 稳定 10。点开明细，能看到事件、时间、速度与复核说明。",
-         facts=[("20/40", "行为安全"), ("10/30", "疲劳健康"), ("10/20", "风险趋势")]),
-    dict(kind="split", id="p3", tone="green", pos="center", shot="rider-appeal.png",
-         num="03", kicker="骑手端 · 申诉",
-         title="不服就申诉，分数可以回滚",
-         lead="选事件、选原因、写一句说明；待复核 → 已通过 · 分数已回滚，原始扣分留档可审计。",
-         facts=[("待复核", "提交即冻结扣分"), ("原扣分", "留档可追溯"), ("已回滚", "通过即刻生效")]),
-    dict(kind="split", id="p4", tone="teal", pos="left", shot="collector.png",
-         num="04", kicker="真机采集 · 端侧粗筛",
-         title="规则在端侧跑，定稿权在后台",
-         lead="浏览器读真实定位与加速度；端侧只挑「可能的事件」上传，判定与扣分全在后端复核。",
-         facts=[("3.3", "m/s² 急刹阈值"), ("5", "km/h 降速确认"), ("60s", "冷却合并")]),
-    dict(kind="split", id="p5", tone="violet", pos="right", shot="station-overview.png",
-         num="05", kicker="站长端 · 总览",
+         facts=[("20/40", "行为安全"), ("10/30", "疲劳健康"), ("10/20", "风险趋势")],
+         cards=[("超速容差区", "25–28 km/h 只提示不扣分"), ("借道豁免", "无车道标注路段不判定"),
+                ("推行豁免", "人行道 <6 km/h 判推行")]),
+    dict(kind="cards", id="rules", tone="violet",
+         kicker="公平性设计",
+         title="不让系统性压力，由个体买单",
+         lead="六条让步写进代码，而不是写在宣传语里。",
+         cards=[("超速容差区", "执法有 10% 容差，平台时限压力真实存在——这一档不扣分。"),
+                ("借道豁免", "法律允许靠右借道骑行，系统不因此生成事件。"),
+                ("推行豁免", "人行道上推着车走不是骑行，不扣分。"),
+                ("人行道单日上限", "一次误判不该吃掉整天分数，最多扣 2 分。"),
+                ("低置信度只提示", "逆行、闯红灯、IMU 抖动拿不准的，只提醒不定罪。"),
+                ("申诉可回滚", "原扣分留档可审计，站长驳回必须写理由。")]),
+    dict(kind="split", id="p3", tone="teal", pos="left", shot="station-overview.png",
+         num="03", kicker="站长端 · 总览",
          title="这周该找谁聊",
          lead="等级分布、高风险名单、14 天趋势；点开任一个人就是完整画像。",
-         facts=[("3", "本站骑手"), ("1", "高风险"), ("14 天", "趋势窗口")]),
-    dict(kind="split", id="p6", tone="teal", pos="center", shot="station-detail.png",
-         num="06", kicker="站长端 · 画像",
-         title="雷达图、明细、趋势、时间线",
-         lead="扣分逐条可核；排班强度可拖拽调整，记录成「已调班」，7 天后自动算效果。",
-         facts=[("40/30/20/10", "四维权重"), ("7 天", "效果观察"), ("3 条", "系统建议")]),
+         facts=[("3", "本站骑手"), ("1", "高风险"), ("14 天", "趋势窗口")],
+         cards=[("四个视图", "总览 / 画像 / 申诉 / 干预，键盘 1–4 切换"),
+                ("一眼看结论", "高风险的分数、主要风险、事件数直接排出来"),
+                ("按站点隔离", "站长只看本站，看不到自拍照片")]),
+    dict(kind="split", id="p4", tone="green", pos="right", shot="station-detail.png",
+         num="04", kicker="站长端 · 画像与干预",
+         title="7 天后自己会回答有没有用",
+         lead="扣分逐条可核；排班强度可拖拽调整，记录成「已调班」，7 天后自动比对干预前后总分。",
+         facts=[("3 种", "干预方式"), ("7 天", "自动回看"), ("0 罚款", "只关怀不处罚")],
+         cards=[("已约谈 / 已调班 / 已培训", "记录方式 + 备注，形成干预时间线"),
+                ("效果自动判定", "Δ≥5 干预有效，Δ≤−5 建议升级"),
+                ("申诉与干预分离", "申诉不影响干预记录，两条线各自留痕")]),
+    dict(kind="slug", id="slug1", text="四维评分　·　可解释扣分　·　可申诉回滚　·　站长干预闭环　·　只关怀不处罚　·"),
     dict(kind="gallery", id="gallery", tone="violet",
          kicker="真实界面 · 9 张",
          title="横向滑一遍，全是跑起来的截图"),
-    dict(kind="split", id="p7", tone="amber", pos="left", shot="station-appeals.png",
-         num="07", kicker="站长端 · 申诉复核",
-         title="通过即回滚，驳回必须写理由",
-         lead="通过 → 扣分置 0、分数重算；驳回 → 必填理由，这段话骑手看得到。",
-         facts=[("通过", "扣分归零"), ("驳回", "必填理由"), ("留痕", "审计可查")]),
-    dict(kind="split", id="p8", tone="green", pos="right", shot="station-interventions.png",
-         num="08", kicker="站长端 · 干预",
-         title="7 天后自己会回答有没有用",
-         lead="已约谈 / 已调班 / 已培训 + 备注；系统比对干预前后总分，给出「干预有效 / 暂无改善」。",
-         facts=[("3 种", "干预方式"), ("7 天", "自动回看"), ("0 罚款", "只关怀不处罚")]),
-    dict(kind="slug", id="slug1", text="四维评分　·　可解释扣分　·　可申诉回滚　·　站长干预闭环　·　只关怀不处罚　·"),
-    dict(kind="split", id="p9", tone="violet", pos="left", shot="landing.png",
-         num="09", kicker="对外 · 落地页",
-         title="把承诺写在最显眼的地方",
-         lead="两个入口分别进骑手端与站长端；全部功能免费，不设付费套餐。",
-         facts=[("免费", "全部功能"), ("2 个", "演示入口"), ("0 元", "不设套餐")]),
     dict(kind="video", id="video", tone="teal",
          kicker="真实操作 · 50 秒",
          title="从登录走到分数回滚",
@@ -112,6 +107,10 @@ background:linear-gradient(160deg,rgba(255,255,255,.05),transparent 46%),
 repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 92px)}
 #bgpar{position:fixed;inset:-10%;z-index:0;pointer-events:none;opacity:.55;will-change:transform}
 #bgpar::before,#bgpar::after{content:'';position:absolute;border-radius:50%;filter:blur(60px)}
+#bgpar .b3{position:absolute;width:38vw;height:38vw;left:30vw;top:34vh;border-radius:50%;filter:blur(70px);
+background:radial-gradient(circle,rgba(120,110,220,.18),transparent 70%);
+animation:drift3 44s ease-in-out infinite alternate}
+@keyframes drift3{from{transform:translate3d(-4vw,3vh,0) scale(1)}to{transform:translate3d(5vw,-5vh,0) scale(1.18)}}
 #bgpar::before{width:52vw;height:52vw;left:-8vw;top:8vh;
 background:radial-gradient(circle,rgba(127,211,198,.26),transparent 68%);
 animation:drift1 26s ease-in-out infinite alternate}
@@ -154,6 +153,14 @@ transition:opacity .5s ease,transform .7s cubic-bezier(.2,1.3,.4,1)}
 .split.left .slot{order:1}
 .num{font-family:ui-monospace,monospace;font-size:.8rem;color:#7fd3c6;letter-spacing:.2em}
 .facts{display:flex;gap:2.4rem;margin-top:2.2rem;flex-wrap:wrap}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2.2rem}
+.mcard{padding:1.1rem 1.2rem;border:1px solid rgba(127,211,198,.16);border-radius:14px;
+background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.012))}
+.mcard h3{font-size:.95rem;color:#e8f3f1;margin-bottom:.45rem;letter-spacing:.01em}
+.mcard p{font-size:.8rem;line-height:1.6;color:#9db0ad}
+.rulepage{display:flex;align-items:center}
+.rvwrap{width:100%}
+@media(max-width:820px){.mgrid{grid-template-columns:1fr 1fr}}
 .rail{display:flex;align-items:center;gap:1rem;margin-top:2.4rem;color:#6f827f;font-size:.74rem;
 letter-spacing:.14em}
 .rail .rnum{font-family:ui-monospace,monospace;color:#7fd3c6;font-size:.9rem}
@@ -339,19 +346,34 @@ def sec_html(s, idx):
                 '<p class="meta fade">%s</p></section>'
                 % (s["id"], tone, kick, t1, lead, esc(s.get("meta", ""))))
 
+    if kind == "cards":
+        cards = "".join(
+            '<div class="mcard fade d%d"><h3>%s</h3><p>%s</p></div>' % (2 + i % 3, esc(t), esc(d))
+            for i, (t, d) in enumerate(s.get("cards", [])))
+        return ('<section class="page rulepage" id="%s" data-tone="%s">'
+                '<div class="rvwrap"><div class="eyebrow fade">%s</div>'
+                '<h2 class="mask"><span>%s</span></h2>'
+                '<p class="lead fade d1">%s</p>'
+                '<div class="mgrid">%s</div></div></section>'
+                % (s["id"], esc(s.get("tone", "")), esc(s.get("kicker", "")), s["title"],
+                   esc(s.get("lead", "")), cards))
+
     if kind == "split":
         facts = ""
         if s.get("facts"):
             facts = '<div class="facts fade">' + "".join(
                 "<div><b>%s</b><span>%s</span></div>" % (esc(a), esc(b)) for a, b in s["facts"]
             ) + "</div>"
+        cardhtml = '<div class="mgrid">' + "".join(
+            '<div class="mcard fade d%d"><h3>%s</h3><p>%s</p></div>' % (2 + i % 3, esc(t), esc(d))
+            for i, (t, d) in enumerate(s.get("cards", []))) + '</div>'
         rail = ('<div class="rail fade"><div class="rnum">%s</div><div class="rline"></div>'
                 '<div class="rtag">%s</div><div class="rtag dim">%s</div></div>'
                 % (esc(s.get("num", "")), esc(s.get("kicker", "")), esc((s.get("facts") or [("", "")])[0][1])))
         cls = "split " + s.get("pos", "right")
         return ('<section class="%s" id="%s" data-tone="%s" data-shot="%s">'
-                '<div class="txt">%s%s%s%s%s</div><div class="slot"></div></section>'
-                % (cls, s["id"], tone, esc(s.get("shot", "")), kick, num + t1, lead, facts, rail))
+                '<div class="txt">%s%s%s%s%s%s</div><div class="slot"></div></section>'
+                % (cls, s["id"], tone, esc(s.get("shot", "")), kick, num + t1, lead, facts, cardhtml, rail))
 
     if kind == "gallery":
         figs = "".join(
@@ -392,7 +414,7 @@ def build() -> str:
         "<title>安骑链 SafeRide · 演示</title>",
         "<style>" + CSS + "</style></head>",
         "<body>",
-        '<div id="bg"></div><div id="bgpar"></div><div id="bar"></div>',
+        '<div id="bg"></div><div id="bgpar" aria-hidden="true"><div class="b3"></div></div><div id="bar"></div>',
         '<button id="fsbtn">全屏演示</button>',
         body,
         '<div id="phone"><img alt=""><img alt=""></div>',
