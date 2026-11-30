@@ -147,7 +147,7 @@ margin-bottom:.3rem}
 .side li::before{content:"·";margin-right:.5rem;opacity:.6}
 .video-wrap{background:#08161a;border:1px solid var(--line);border-radius:1.6rem;overflow:hidden;
 box-shadow:0 60px 120px -70px #000}
-.video-wrap video{display:block;width:100%}
+.video-wrap video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
 footer{padding:10vh 6vw 14vh;border-top:1px solid var(--line);color:#7b8f8c;font-size:.86rem;
 line-height:2;background:#08161a}
 footer b{color:var(--paper)}
@@ -326,8 +326,7 @@ def build(path: str) -> str:
   <h2 class="reveal d1">75 秒看完全貌</h2>
   <p class="lead reveal d2">22 页内容、无旁白、纯背景音乐；同一套内容也在 pptx 与这份网页里。</p>
   <div class="video-wrap reveal d2" style="margin-top:2.4rem">
-    <video controls playsinline preload="metadata"
-      src="演示视频_安骑链SafeRide.mp4" poster="{shots[0][0] if shots else ""}"></video>
+    <video controls playsinline preload="metadata" src="演示视频_安骑链SafeRide.mp4"></video>
   </div>
 </section>
 
