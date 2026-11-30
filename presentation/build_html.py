@@ -67,9 +67,9 @@ nav#dots{position:fixed;right:18px;top:50%;transform:translateY(-50%);display:fl
 gap:9px;z-index:60}
 nav#dots a{width:7px;height:7px;border-radius:99px;background:rgba(200,220,216,.28);transition:.3s}
 nav#dots a.on{background:#9ed8cb;height:20px}
-section{position:relative;padding:14vh 6vw;overflow:hidden}
+section{position:relative;padding:10vh 6vw;overflow:hidden}
 .eyebrow{color:var(--accent);font-size:.82rem;letter-spacing:.22em;text-transform:uppercase;font-weight:700}
-h2{font-size:clamp(2rem,4.6vw,4rem);line-height:1.1;letter-spacing:-.02em;margin:.6rem 0 1rem;font-weight:800}
+h2{font-size:clamp(1.75rem,3.5vw,3.1rem);line-height:1.1;letter-spacing:-.02em;margin:.6rem 0 1rem;font-weight:800}
 p.lead{color:#b9c8c5;font-size:clamp(1rem,1.4vw,1.28rem);line-height:1.75;max-width:52ch}
 .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
 background:var(--ink)}
