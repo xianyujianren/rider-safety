@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 
+from . import charts
 from .build_html import MEMBERS, b64_jpeg, esc
 import base64, os
 
@@ -78,7 +79,17 @@ SECTIONS = [
          cards=[("已约谈 / 已调班 / 已培训", "记录方式 + 备注，形成干预时间线"),
                 ("效果自动判定", "Δ≥5 干预有效，Δ≤−5 建议升级"),
                 ("申诉与干预分离", "申诉不影响干预记录，两条线各自留痕")]),
-    dict(kind="slug", id="slug1", text="四维评分　·　可解释扣分　·　可申诉回滚　·　站长干预闭环　·　只关怀不处罚　·"),
+    dict(kind="cards", id="tradeoff", tone="amber", num="05", light=True,
+         kicker="设计取舍 · 三处让步",
+         title="为一个不完美世界里的人做设计",
+         lead="下面三件事，我们本来可以做得很“智能”，但选择不做——因为做错了代价由骑手承担。",
+         cards=[("不自动判闯红灯", "只给「路口急减速」提示。零成本方案拿不到信号灯相位与相位时刻，误判一次就是一次冤枉。"),
+                ("不自动判头盔", "国家层面无统一强制，地方执法尺度不同；只做自查打卡，不扣分、不存照片、不做人脸。"),
+                ("不判车道级违规", "城区 GPS 精度 10–30 米，车道宽 2–3 米。宁可漏判，也不拿一个站不住的数字去约谈人。"),
+                ("超速有容差区", "25–28 km/h 只提示。执法本身有 10% 容差，平台时限压力也真实存在。"),
+                ("低置信度只提示", "IMU 抖动、GPS 跳点、路网缺失——拿不准的一律进「仅提示」，不进扣分。"),
+                ("申诉不必自证", "扣分依据、置信度、复核说明全部对骑手可见；申诉通过后扣分置 0，原值留档可审计。")]),
+    dict(kind="data", id="data", tone="teal", light=True),
     dict(kind="gallery", id="gallery", tone="violet",
          kicker="真实界面 · 9 张",
          title="横向滑一遍，全是跑起来的截图"),
@@ -155,7 +166,7 @@ animation:drift2 34s ease-in-out infinite alternate}
 background:rgba(11,26,29,.55);color:var(--paper);border-radius:99px;padding:8px 14px;
 font-size:.78rem;cursor:pointer;backdrop-filter:blur(6px)}
 #fsbtn:hover{border-color:var(--accent)}
-section{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;
+section{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;overflow-x:clip;
 justify-content:center;padding:12vh 7vw}
 .kicker{color:var(--accent);font-size:.76rem;letter-spacing:.24em;text-transform:uppercase;
 font-weight:700;margin-bottom:1.1rem}
@@ -262,6 +273,9 @@ letter-spacing:-.02em;color:var(--paper)}
   *{transition:none!important;animation:none!important}
 }
 """
+CSS += charts.CSS
+CSS += '\nsection.light{background:var(--paper);color:#162626}\nsection.light .amb{opacity:.10;filter:grayscale(.2) brightness(1.1)}\nsection.light .ghost{color:transparent;-webkit-text-stroke:1px rgba(22,38,38,.09)}\nsection.light .kicker{color:#4f8177}\nsection.light .lead{color:#57685f}\nsection.light .facts b{color:#162626}\nsection.light .facts span{color:#7d8f8c}\nsection.light .rail{color:#7d8f8c}\nsection.light .rail .rnum{color:#3f7f76}\nsection.light .rail .rtag{border-color:rgba(63,127,118,.32)}\nsection.light .rail .rline{background:linear-gradient(90deg,rgba(63,127,118,.5),transparent)}\nsection.light .mcard{background:rgba(255,255,255,.66);border:1px solid rgba(22,38,38,.11);color:#162626}\nsection.light .mcard h3{color:#162626}\nsection.light .mcard p{color:#5b6d6b}\nsection.light .stats span{color:#7d8f8c}\nsection.light .slug{border-color:rgba(22,38,38,.12)}\n@media (prefers-reduced-motion: reduce){\n  .mask>span,.fade,.ch,.gal img{opacity:1!important;transform:none!important;transition:none!important}\n  #bg,#parts,.ghost{animation:none!important}\n}\n'
+
 
 JS = """
 const secs = [...document.querySelectorAll('section')];
@@ -306,7 +320,7 @@ const io = new IntersectionObserver((es) => {
       bg.style.background = 'radial-gradient(60% 54% at 62% 26%,' + t + ' 0%,#12302f 38%,#0b1a1d 72%)';
     } else hide(e.target);
   });
-}, { threshold: 0.45 });
+}, { threshold: 0.14, rootMargin: '0px 0px -6% 0px' });
 secs.forEach((s) => io.observe(s));
 
 /* 手机：粘性跟随 + 段落间换位 */
@@ -377,6 +391,9 @@ addEventListener('keydown', (e) => {
 });
 place(false);
 """
+JS += charts.JS
+JS += "\n/* 兜底：任何情况下都不允许文字长期不可见 */\n(function () {\n  const force = () => document.querySelectorAll('section').forEach((s) => {\n    const r = s.getBoundingClientRect();\n    if (r.top < innerHeight * 0.9 && r.bottom > 0) s.classList.add('in');\n  });\n  addEventListener('load', () => { force(); setTimeout(force, 600); });\n  addEventListener('pageshow', force);\n  addEventListener('scroll', force, { passive: true });\n  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {\n    document.querySelectorAll('section').forEach((s) => s.classList.add('in'));\n  }\n})();\n"
+
 
 
 def shots_js() -> str:
@@ -413,12 +430,12 @@ def sec_html(s, idx):
             for i, (t, d) in enumerate(s.get("cards", [])))
         ambdiv = ('<div class="amb" style="background-image:url(%s)"></div>' % PHOTOS[s['amb']]) if s.get('amb') else ''
         ghost = '<div class="ghost" aria-hidden="true">%s</div>' % esc(s.get('num', ''))
-        return ('<section class="page rulepage" id="%s" data-tone="%s">%s%s'
+        return ('<section class="page rulepage%s" id="%s" data-tone="%s">%s%s'
                 '<div class="rvwrap"><div class="eyebrow fade">%s</div>'
                 '<h2 class="mask"><span>%s</span></h2>'
                 '<p class="lead fade d1">%s</p>'
                 '<div class="mgrid">%s</div></div></section>'
-                % (s["id"], esc(s.get("tone", "")), ambdiv, ghost, esc(s.get("kicker", "")), s["title"],
+                % (" light" if s.get("light") else "", s["id"], esc(s.get("tone", "")), ambdiv, ghost, esc(s.get("kicker", "")), s["title"],
                    esc(s.get("lead", "")), cards))
 
     if kind == "split":
@@ -433,12 +450,15 @@ def sec_html(s, idx):
         rail = ('<div class="rail fade"><div class="rnum">%s</div><div class="rline"></div>'
                 '<div class="rtag">%s</div><div class="rtag dim">%s</div></div>'
                 % (esc(s.get("num", "")), esc(s.get("kicker", "")), esc((s.get("facts") or [("", "")])[0][1])))
-        cls = "split " + s.get("pos", "right")
+        cls = "split " + s.get("pos", "right") + (" light" if s.get("light") else "")
         ambdiv = ('<div class="amb" style="background-image:url(%s)"></div>' % PHOTOS[s['amb']]) if s.get('amb') else ''
         ghost = '<div class="ghost" aria-hidden="true">%s</div>' % esc(s.get('num', ''))
         return ('<section class="%s" id="%s" data-tone="%s" data-shot="%s">%s%s'
                 '<div class="txt">%s%s%s%s%s%s</div><div class="slot"></div></section>'
                 % (cls, s["id"], tone, esc(s.get("shot", "")), ambdiv, ghost, kick, num + t1, lead, facts, cardhtml, rail))
+
+    if kind == "data":
+        return charts.html()
 
     if kind == "gallery":
         figs = "".join(
@@ -463,8 +483,8 @@ def sec_html(s, idx):
     if kind == "stats":
         cells = "".join('<div class="fade"><b>%s</b><span>%s</span></div>' % (esc(a), esc(b))
                         for a, b in s["items"])
-        return ('<section class="stats" id="%s" data-tone="%s">%s%s<div class="grid">%s</div></section>'
-                % (s["id"], tone, kick, t1, cells))
+        return ('<section class="stats%s" id="%s" data-tone="%s">%s%s<div class="grid">%s</div></section>'
+                % (" light" if s.get("light") else "", s["id"], tone, kick, t1, cells))
 
     ambdiv = ('<div class="amb" style="background-image:url(%s)"></div>' % PHOTOS[s['amb']]) if s.get('amb') else ''
     ghost = '<div class="ghost" aria-hidden="true">%s</div>' % esc(s.get('num', ''))
