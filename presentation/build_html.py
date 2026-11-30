@@ -62,57 +62,48 @@ html{scroll-behavior:smooth}
 body{background:var(--ink);color:var(--paper);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
 -webkit-font-smoothing:antialiased;overflow-x:hidden}
 #bar{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,#5ea89e,#9ed8cb);
-z-index:99;box-shadow:0 0 12px #5ea89e}
+z-index:99}
 nav#dots{position:fixed;right:18px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;
 gap:9px;z-index:60}
 nav#dots a{width:7px;height:7px;border-radius:99px;background:rgba(200,220,216,.28);transition:.3s}
-nav#dots a.on{background:#9ed8cb;box-shadow:0 0 10px #5ea89e;height:20px}
+nav#dots a.on{background:#9ed8cb;height:20px}
 section{position:relative;padding:14vh 6vw;overflow:hidden}
 .eyebrow{color:var(--accent);font-size:.82rem;letter-spacing:.22em;text-transform:uppercase;font-weight:700}
 h2{font-size:clamp(2rem,4.6vw,4rem);line-height:1.1;letter-spacing:-.02em;margin:.6rem 0 1rem;font-weight:800}
 p.lead{color:#b9c8c5;font-size:clamp(1rem,1.4vw,1.28rem);line-height:1.75;max-width:52ch}
 .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
-background:radial-gradient(80% 60% at 78% 18%,#1d4749 0%,#0b1a1d 62%)}
+background:var(--ink)}
 .hero h1{font-size:clamp(2.6rem,7.4vw,6.4rem);line-height:1.02;letter-spacing:-.035em;font-weight:800;
-background:linear-gradient(96deg,#fff 30%,#9ed8cb 62%,#5ea89e 92%);-webkit-background-clip:text;
-background-clip:text;color:transparent}
+color:var(--paper)}
 .hero .sub{color:#a9bab7;font-size:clamp(1rem,1.7vw,1.5rem);margin-top:1.4rem;max-width:34ch;line-height:1.6}
 .hero .meta{margin-top:2.6rem;color:#6f827f;font-size:.9rem;line-height:2}
-.hero-glow{position:absolute;inset:auto -10% -20% auto;width:52vw;height:52vw;border-radius:50%;
-background:radial-gradient(circle,rgba(94,168,158,.32),transparent 66%);filter:blur(24px);
-animation:float 12s ease-in-out infinite}
-@keyframes float{50%{transform:translate3d(-3%,-4%,0) scale(1.06)}}
-.scroll-cue{position:absolute;left:6vw;bottom:5vh;color:#6f827f;font-size:.78rem;letter-spacing:.2em;
-animation:bob 2.4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(8px)}}
-.reveal{opacity:0;transform:translateY(32px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),
-transform .9s cubic-bezier(.2,.7,.2,1)}
+
+.scroll-cue{position:absolute;left:6vw;bottom:5vh;color:#6f827f;font-size:.78rem;letter-spacing:.2em}
+.reveal{opacity:0;transform:translateY(12px);transition:opacity .55s ease,transform .55s ease}
 .reveal.in{opacity:1;transform:none}
-.reveal.d1{transition-delay:.1s}.reveal.d2{transition-delay:.2s}.reveal.d3{transition-delay:.3s}
-.reveal.d4{transition-delay:.42s}
+.reveal.d1{transition-delay:.06s}.reveal.d2{transition-delay:.12s}.reveal.d3{transition-delay:.18s}
+.reveal.d4{transition-delay:.24s}
 .grid{display:grid;gap:1.1rem}
 .g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
 .g4{grid-template-columns:repeat(4,1fr)}
-.card{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
-border:1px solid var(--line);border-radius:1.4rem;padding:1.5rem 1.6rem;transition:.45s}
-.card:hover{transform:translateY(-6px);border-color:rgba(158,216,203,.45);
-box-shadow:0 30px 60px -40px rgba(94,168,158,.85)}
+.card{background:rgba(255,255,255,.035);border:1px solid var(--line);
+border-radius:1.1rem;padding:1.4rem 1.5rem;transition:border-color .25s}
+.card:hover{border-color:rgba(158,216,203,.35)}
 .card h3{font-size:1.06rem;margin-bottom:.55rem}
 .card p{color:#a9bab7;font-size:.92rem;line-height:1.72}
 .card .num{font-family:ui-monospace,monospace;color:var(--accent);font-size:.82rem;letter-spacing:.1em}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem}
-.stat b{display:block;font-size:clamp(2.1rem,3.6vw,3.4rem);font-family:ui-monospace,monospace;
-letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#8fb8b1);-webkit-background-clip:text;
-background-clip:text;color:transparent}
+.stat b{display:block;font-size:clamp(2rem,3.4vw,3.1rem);font-family:ui-monospace,monospace;
+letter-spacing:-.03em;color:var(--paper)}
 .stat span{color:var(--accent);font-size:.84rem;font-weight:700}
 .stat small{display:block;color:#7b8f8c;font-size:.78rem;margin-top:.2rem}
 .sticky-wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:4vw;align-items:start}
 .sticky-side{position:sticky;top:16vh;height:fit-content}
-.phone-shell{position:relative;border-radius:2rem;overflow:hidden;border:1px solid rgba(158,216,203,.28);
-display:flex;justify-content:center;background:#0a181b;box-shadow:0 60px 120px -60px rgba(0,0,0,.95)}
-.phone-shell img{display:block;max-height:74vh;width:auto;max-width:100%}
+.phone-shell{display:flex;justify-content:center;align-items:flex-start}
+.phone-shell img{display:block;max-height:70vh;width:auto;max-width:100%;border-radius:1.5rem;
+box-shadow:0 40px 90px -50px #000}
 .shots{gap:2.2rem}
-.shot{display:grid;grid-template-columns:1fr 1fr;gap:3vw;align-items:center;padding:6vh 0;min-height:88vh}
+.shot{display:grid;grid-template-columns:1fr 1fr;gap:4vw;align-items:center;padding:9vh 0}
 .shot:nth-child(even) .text{order:2}
 .shot .text h3{font-size:clamp(1.3rem,2.2vw,1.9rem);margin-bottom:.7rem}
 .shot .tag{display:inline-block;color:var(--accent);border:1px solid rgba(158,216,203,.35);
@@ -156,7 +147,7 @@ background:#0e2124}
 .marquee div{display:flex;gap:3rem;padding:1rem 0;white-space:nowrap;
 animation:slide 22s linear infinite;color:#7b8f8c;font-size:.82rem;letter-spacing:.16em}
 @keyframes slide{to{transform:translateX(-50%)}}
-.phone-shell img{height:auto!important;max-height:72vh!important;width:auto!important}
+.phone-shell img{height:auto!important;max-height:76vh!important;width:auto!important}
 .shot .text{padding:2vh 0}
 @media (max-width:900px){
  .sticky-wrap,.shot,.compare,.g3,.g4,.stats,.rules{grid-template-columns:1fr!important}
@@ -211,7 +202,7 @@ def build(path: str) -> str:
         for i, r in enumerate(s9["rules"][:6])
     )
     stats = "".join(
-        f'<div class="stat reveal d{min(i + 1, 4)}"><b data-to="{esc(st["big"])}" data-suffix="">0</b>'
+        f'<div class="stat reveal d{min(i + 1, 4)}"><b>{esc(st["big"])}</b>'
         f'<span>{esc(st["label"])}</span><small>{esc(st.get("note", ""))}</small></div>'
         for i, st in enumerate(s17["stats"])
     )
@@ -274,11 +265,11 @@ def build(path: str) -> str:
   <h1 class="reveal d1">安全，<br>才是最快的送达。</h1>
   <p class="sub reveal d2">用「行为安全 · 疲劳健康 · 风险趋势 · 稳定性」四维评分，给骑手和站长一个可解释、可申诉、只关怀不处罚的安全状态。</p>
   <p class="meta reveal d3">第六组 · {esc("、".join(MEMBERS))}<br>Next.js + FastAPI + SQLite ｜ 20 个接口 ｜ 39 个自动化测试</p>
-  <div class="hero-glow"></div>
+  
   <div class="scroll-cue">SCROLL ↓</div>
 </section>
 
-<div class="marquee"><div>{esc(marquee)}</div></div>
+
 
 <section id="s2">
   <div class="eyebrow reveal">01 / 问题</div>
