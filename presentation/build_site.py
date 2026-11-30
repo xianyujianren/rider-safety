@@ -101,6 +101,20 @@ html{scroll-behavior:smooth}
 body{background:var(--ink);color:var(--paper);overflow-x:hidden;
 font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 #bg{position:fixed;inset:0;z-index:0;transition:background 1.1s ease;
+animation:bgSlow 30s ease-in-out infinite alternate}
+@keyframes bgSlow{from{transform:scale(1) rotate(0deg)}to{transform:scale(1.07) rotate(1.6deg)}}
+#parts{position:fixed;inset:0;z-index:0;pointer-events:none}
+#parts span{position:absolute;width:5px;height:5px;border-radius:50%;
+background:rgba(127,211,198,.5);animation:float 9s ease-in-out infinite}
+#parts span:nth-child(2n){width:3px;height:3px;background:rgba(230,170,120,.45);animation-duration:13s}
+#parts span:nth-child(3n){width:7px;height:7px;background:rgba(150,140,230,.4);animation-duration:17s}
+#parts span:nth-child(1){left:8%;top:22%}#parts span:nth-child(2){left:22%;top:70%}
+#parts span:nth-child(3){left:38%;top:12%}#parts span:nth-child(4){left:55%;top:64%}
+#parts span:nth-child(5){left:70%;top:30%}#parts span:nth-child(6){left:86%;top:58%}
+#parts span:nth-child(7){left:14%;top:44%}#parts span:nth-child(8){left:46%;top:82%}
+#parts span:nth-child(9){left:64%;top:10%}#parts span:nth-child(10){left:92%;top:34%}
+#parts span:nth-child(11){left:30%;top:90%}#parts span:nth-child(12){left:78%;top:80%}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-26px)}}
 background:radial-gradient(60% 54% at 62% 26%,#1f5354 0%,#12302f 38%,#0b1a1d 72%)}
 #bg::after{content:'';position:absolute;inset:0;
 background:linear-gradient(160deg,rgba(255,255,255,.05),transparent 46%),
@@ -377,7 +391,7 @@ def sec_html(s, idx):
 
     if kind == "gallery":
         figs = "".join(
-            '<figure><img loading="lazy" alt="%s" src="%s"><figcaption>%s</figcaption></figure>'
+            '<figure><img alt="%s" src="%s"><figcaption>%s</figcaption></figure>'
             % (esc(cap), b64_jpeg(name, 1400), esc(cap)) for name, cap in GALLERY
         )
         return ('<section class="gallery" id="%s" data-tone="%s">%s%s'
@@ -414,7 +428,7 @@ def build() -> str:
         "<title>安骑链 SafeRide · 演示</title>",
         "<style>" + CSS + "</style></head>",
         "<body>",
-        '<div id="bg"></div><div id="bgpar" aria-hidden="true"><div class="b3"></div></div><div id="bar"></div>',
+        '<div id="bg"></div><div id="bgpar" aria-hidden="true"><div class="b3"></div></div><div id="parts" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div id="bar"></div>',
         '<button id="fsbtn">全屏演示</button>',
         body,
         '<div id="phone"><img alt=""><img alt=""></div>',
