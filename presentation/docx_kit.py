@@ -4,7 +4,7 @@
 from docx import Document
 from docx.enum.section import WD_SECTION
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING, WD_TAB_ALIGNMENT, WD_TAB_LEADER
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
@@ -116,9 +116,29 @@ def table(doc, header, rows, widths=None, size=10.5, align_center=True):
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             _set_font(p.add_run(str(v)), SONG, size)
     if widths:
-        for r in t.rows:
-            for i, w in enumerate(widths):
-                r.cells[i].width = Cm(w)
+        t.autofit = False
+        tblPr = t._tbl.tblPr
+        layout = OxmlElement("w:tblLayout")
+        layout.set(qn("w:type"), "fixed")
+        tblPr.append(layout)
+        tblW = tblPr.find(qn("w:tblW"))
+        if tblW is None:
+            tblW = OxmlElement("w:tblW")
+            tblPr.append(tblW)
+        tblW.set(qn("w:type"), "dxa")
+        tblW.set(qn("w:w"), str(int(sum(Cm(w).twips for w in widths))))
+        grid = t._tbl.find(qn("w:tblGrid"))
+        for i, w in enumerate(widths):
+            if grid is not None and i < len(grid):
+                grid[i].set(qn("w:w"), str(int(Cm(w).twips)))
+            for r in t.rows:
+                tcPr = r.cells[i]._tc.get_or_add_tcPr()
+                tcW = tcPr.find(qn("w:tcW"))
+                if tcW is None:
+                    tcW = OxmlElement("w:tcW")
+                    tcPr.append(tcW)
+                tcW.set(qn("w:type"), "dxa")
+                tcW.set(qn("w:w"), str(int(Cm(w).twips)))
     return t
 
 
@@ -193,3 +213,56 @@ def toc(doc, entries):
         pf.line_spacing = 1.4
         dots = "." * max(4, 60 - len(text) - (0 if level == 1 else 4))
         _set_font(p.add_run(f"{text} {dots} {page}"), SONG if level > 1 else HEI, 11.5, level == 1)
+
+
+def figure(doc, path, caption_text, width_cm=11.5):
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(6)
+    p.paragraph_format.space_after = Pt(2)
+    p.add_run().add_picture(path, width=Cm(width_cm))
+    caption(doc, caption_text)
+
+
+def setup_heading_styles(doc):
+    """让内置 Heading 1/2/3 变成中文论文样式（TOC 依赖样式大纲级别）。"""
+    specs = {1: (16, 18, 10), 2: (14, 14, 8), 3: (12.5, 10, 6)}
+    for lvl, (size, before, after) in specs.items():
+        st = doc.styles[f"Heading {lvl}"]
+        st.font.name = ASCII_FONT[HEI]
+        st.font.size = Pt(size)
+        st.font.bold = True
+        st.font.color.rgb = RGBColor(0, 0, 0)
+        st.element.rPr.rFonts.set(qn("w:eastAsia"), HEI)
+        pf = st.paragraph_format
+        pf.space_before = Pt(before)
+        pf.space_after = Pt(after)
+        pf.line_spacing = 1.4
+        pf.keep_with_next = True
+
+
+def h(doc, text, level=1, new_page=False):
+    p = doc.add_paragraph(style=f"Heading {level}")
+    if new_page:
+        p.paragraph_format.page_break_before = True
+    _set_font(p.add_run(text), HEI, {1: 16, 2: 14, 3: 12.5}[level], True, "000000")
+    return p
+
+
+def toc_field(doc, hint=None):
+    """目录占位标记 [[TOC]]：导出 PDF 时由 Word 生成真正的目录（带页码）。"""
+    p = doc.add_paragraph()
+    _set_font(p.add_run("[[TOC]]"), SONG, 10, False, "FFFFFF")
+
+
+def toc_line(doc, text, page, level=1, size=11.5, right_cm=15.6):
+    """目录一行：标题 + 点线 + 页码（用制表位实现，页码右对齐）。"""
+    p = doc.add_paragraph()
+    pf = p.paragraph_format
+    pf.left_indent = Pt(0 if level == 1 else 18)
+    pf.space_before = Pt(6 if level == 1 else 0)
+    pf.space_after = Pt(2)
+    pf.line_spacing = 1.3
+    pf.tab_stops.add_tab_stop(Cm(right_cm), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+    _set_font(p.add_run(text), HEI if level == 1 else SONG, size, level == 1)
+    _set_font(p.add_run("	" + str(page)), SONG, size, level == 1)

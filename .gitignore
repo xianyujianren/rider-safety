@@ -20,3 +20,4 @@ backend/*.db
 .vercel
 next-env.d.ts
 tsconfig.tsbuildinfo
+presentation/__pycache__/
