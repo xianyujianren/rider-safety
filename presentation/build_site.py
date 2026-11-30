@@ -110,8 +110,16 @@ background:radial-gradient(60% 54% at 62% 26%,#1f5354 0%,#12302f 38%,#0b1a1d 72%
 #bg::after{content:'';position:absolute;inset:0;
 background:linear-gradient(160deg,rgba(255,255,255,.05),transparent 46%),
 repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 92px)}
-#bgpar{position:fixed;inset:-10%;z-index:0;pointer-events:none;opacity:.5;will-change:transform;
-background:radial-gradient(38% 38% at 22% 78%,rgba(127,211,198,.22),transparent 70%)}
+#bgpar{position:fixed;inset:-10%;z-index:0;pointer-events:none;opacity:.55;will-change:transform}
+#bgpar::before,#bgpar::after{content:'';position:absolute;border-radius:50%;filter:blur(60px)}
+#bgpar::before{width:52vw;height:52vw;left:-8vw;top:8vh;
+background:radial-gradient(circle,rgba(127,211,198,.26),transparent 68%);
+animation:drift1 26s ease-in-out infinite alternate}
+#bgpar::after{width:46vw;height:46vw;right:-6vw;bottom:2vh;
+background:radial-gradient(circle,rgba(196,85,74,.20),transparent 68%);
+animation:drift2 34s ease-in-out infinite alternate}
+@keyframes drift1{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(6vw,-6vh,0) scale(1.12)}}
+@keyframes drift2{from{transform:translate3d(0,0,0) scale(1.05)}to{transform:translate3d(-5vw,5vh,0) scale(.95)}}
 #bar{position:fixed;top:0;left:0;height:2px;background:var(--accent);z-index:90;width:0}
 #fsbtn{position:fixed;right:20px;top:18px;z-index:95;border:1px solid rgba(200,220,216,.3);
 background:rgba(11,26,29,.55);color:var(--paper);border-radius:99px;padding:8px 14px;
@@ -146,6 +154,13 @@ transition:opacity .5s ease,transform .7s cubic-bezier(.2,1.3,.4,1)}
 .split.left .slot{order:1}
 .num{font-family:ui-monospace,monospace;font-size:.8rem;color:#7fd3c6;letter-spacing:.2em}
 .facts{display:flex;gap:2.4rem;margin-top:2.2rem;flex-wrap:wrap}
+.rail{display:flex;align-items:center;gap:1rem;margin-top:2.4rem;color:#6f827f;font-size:.74rem;
+letter-spacing:.14em}
+.rail .rnum{font-family:ui-monospace,monospace;color:#7fd3c6;font-size:.9rem}
+.rail .rline{flex:var(--rail-grow,1);height:1px;background:linear-gradient(90deg,rgba(127,211,198,.55),transparent);
+max-width:180px;min-width:60px}
+.rail .rtag{padding:.22rem .6rem;border:1px solid rgba(127,211,198,.28);border-radius:99px}
+.rail .dim{color:#5f7370;border-color:rgba(140,160,157,.18)}
 .facts b{display:block;font-family:ui-monospace,monospace;font-size:clamp(1.1rem,1.8vw,1.6rem)}
 .facts span{color:#7d928f;font-size:.78rem}
 #phone{position:fixed;left:0;top:0;z-index:3;pointer-events:none;opacity:0;will-change:transform;
@@ -300,7 +315,7 @@ place(false);
 def shots_js() -> str:
     items = []
     for name, _ in GALLERY:
-        src = b64_jpeg(name, width=900)
+        src = b64_jpeg(name, width=1200)
         items.append('"%s":"%s"' % (name, src))
     return "const SHOTS={" + ",".join(items) + "};"
 
@@ -330,15 +345,18 @@ def sec_html(s, idx):
             facts = '<div class="facts fade">' + "".join(
                 "<div><b>%s</b><span>%s</span></div>" % (esc(a), esc(b)) for a, b in s["facts"]
             ) + "</div>"
+        rail = ('<div class="rail fade"><div class="rnum">%s</div><div class="rline"></div>'
+                '<div class="rtag">%s</div><div class="rtag dim">%s</div></div>'
+                % (esc(s.get("num", "")), esc(s.get("kicker", "")), esc((s.get("facts") or [("", "")])[0][1])))
         cls = "split " + s.get("pos", "right")
         return ('<section class="%s" id="%s" data-tone="%s" data-shot="%s">'
-                '<div class="txt">%s%s%s%s</div><div class="slot"></div></section>'
-                % (cls, s["id"], tone, esc(s.get("shot", "")), kick, num + t1, lead, facts))
+                '<div class="txt">%s%s%s%s%s</div><div class="slot"></div></section>'
+                % (cls, s["id"], tone, esc(s.get("shot", "")), kick, num + t1, lead, facts, rail))
 
     if kind == "gallery":
         figs = "".join(
             '<figure><img loading="lazy" alt="%s" src="%s"><figcaption>%s</figcaption></figure>'
-            % (esc(cap), b64_jpeg(name, 820), esc(cap)) for name, cap in GALLERY
+            % (esc(cap), b64_jpeg(name, 1400), esc(cap)) for name, cap in GALLERY
         )
         return ('<section class="gallery" id="%s" data-tone="%s">%s%s'
                 '<div class="gal">%s</div></section>'
