@@ -14,6 +14,7 @@ from __future__ import annotations
 import os
 
 from .build_html import MEMBERS, b64_jpeg, esc
+from .deck_fx import CSS_FX, JS_FX_ALL
 
 COURSE = r"D:\CollegeCourses\Internet Thinking and Practice"
 OUT = os.path.join(COURSE, "演示_安骑链SafeRide.html")
@@ -287,7 +288,7 @@ def build() -> str:
         '<main id="deck">' + body + '</main>',
         '<div id="stage"><div id="mover"><img alt=""><img alt=""></div></div>',
         '<div class="cue">← → 翻页 ｜ F 全屏</div>',
-        '<script>' + JS + '</script>',
+        '<script>' + JS + JS_FX_ALL + '</script>',
         '</body></html>',
     ]
     doc = chr(10).join(parts)
