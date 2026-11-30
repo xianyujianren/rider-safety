@@ -11,17 +11,34 @@ from __future__ import annotations
 import os
 
 from .build_html import MEMBERS, b64_jpeg, esc
+import base64, os
+
+from .build_html import MEMBERS, b64_jpeg, esc
+
+def b64_photo(name):
+    pth = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'photos', name)
+    with open(pth, 'rb') as f:
+        return 'data:image/jpeg;base64,' + base64.b64encode(f.read()).decode()
+
+PHOTOS = {
+    'hero': b64_photo('night.jpg'),
+    'city': b64_photo('city.jpg'),
+    'road': b64_photo('road.jpg'),
+    'desk': b64_photo('laptop.jpg'),
+    'team': b64_photo('team.jpg'),
+}
+
 
 COURSE = r"D:\CollegeCourses\Internet Thinking and Practice"
 OUT = os.path.join(COURSE, "演示_安骑链SafeRide.html")
 
 SECTIONS = [
-    dict(kind="hero", id="hero", tone="teal",
+    dict(kind="hero", id="hero", tone="teal", amb="hero",
          kicker="互联网思维与实践 · 小组项目",
          title="安全，才是最快的送达。",
          lead="四维评分 · 可解释扣分 · 可申诉回滚 · 站长干预闭环",
          meta="第六组 · " + "、".join(MEMBERS)),
-    dict(kind="split", id="p1", tone="red", pos="left", shot="rider-home.png",
+    dict(kind="split", id="p1", tone="red", pos="left", shot="rider-home.png", amb="city",
          num="01", kicker="骑手端 · 首页",
          title="一屏就给出结论",
          lead="50 分 / 高风险 / 一句能行动的建议。不推送、不弹窗、不打断骑行。",
@@ -35,7 +52,7 @@ SECTIONS = [
          facts=[("20/40", "行为安全"), ("10/30", "疲劳健康"), ("10/20", "风险趋势")],
          cards=[("超速容差区", "25–28 km/h 只提示不扣分"), ("借道豁免", "无车道标注路段不判定"),
                 ("推行豁免", "人行道 <6 km/h 判推行")]),
-    dict(kind="cards", id="rules", tone="violet",
+    dict(kind="cards", id="rules", tone="violet", amb="road",
          kicker="公平性设计",
          title="不让系统性压力，由个体买单",
          lead="六条让步写进代码，而不是写在宣传语里。",
@@ -45,7 +62,7 @@ SECTIONS = [
                 ("人行道单日上限", "一次误判不该吃掉整天分数，最多扣 2 分。"),
                 ("低置信度只提示", "逆行、闯红灯、IMU 抖动拿不准的，只提醒不定罪。"),
                 ("申诉可回滚", "原扣分留档可审计，站长驳回必须写理由。")]),
-    dict(kind="split", id="p3", tone="teal", pos="left", shot="station-overview.png",
+    dict(kind="split", id="p3", tone="teal", pos="left", shot="station-overview.png", amb="desk",
          num="03", kicker="站长端 · 总览",
          title="这周该找谁聊",
          lead="等级分布、高风险名单、14 天趋势；点开任一个人就是完整画像。",
@@ -73,7 +90,7 @@ SECTIONS = [
          kicker="落地验证", title="不是概念稿",
          items=[("39", "自动化测试全绿"), ("20", "后端接口"), ("6", "演示骑手"), ("0", "前端控制台报错"),
                 ("5,900", "行代码"), ("9", "真实界面截图")]),
-    dict(kind="close", id="close", tone="green",
+    dict(kind="close", id="close", tone="green", amb="team",
          kicker="结语", title="让每一次平安送达，都有迹可循、有利可图",
          lead="可解释、可申诉、可干预——三条都做到了，安全才不是口号。"),
 ]
@@ -175,6 +192,27 @@ background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.012))
 .rulepage{display:flex;align-items:center}
 .rvwrap{width:100%}
 @media(max-width:820px){.mgrid{grid-template-columns:1fr 1fr}}
+.amb{position:absolute;inset:0;background-size:cover;background-position:center;
+filter:brightness(.48) saturate(.82);animation:kenburns 26s ease-in-out infinite alternate}
+.amb::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,20,23,.88),rgba(9,20,23,.7) 55%,rgba(9,20,23,.94))}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.09) translate(-1.2%,-1%)}}
+.page .amb,.hero .amb,.close .amb{z-index:0}
+.page .txt,.page .slot,.page .mgrid,.page .facts,.page .rail,.rulepage .rvwrap,.hero>:not(.amb),.close>:not(.amb){position:relative;z-index:1}
+.ghost{position:absolute;right:-2vw;bottom:-6vh;font-size:32vh;font-weight:800;line-height:1;
+color:transparent;-webkit-text-stroke:1px rgba(127,211,198,.16);z-index:0;pointer-events:none;
+font-family:ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.06em}
+#hello{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+background:#071416;transition:opacity .7s ease,visibility .7s}
+#hello.bye{opacity:0;visibility:hidden}
+#hello .wrap{text-align:center;padding:0 8vw}
+#hello .hi{font-size:clamp(1.6rem,4vw,3.2rem);font-weight:700;color:#f3f2ed;letter-spacing:.01em}
+#hello .hi .wave{display:inline-block;animation:wave 1.2s ease-in-out infinite;transform-origin:70% 70%}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(16deg)}20%{transform:rotate(-8deg)}30%{transform:rotate(14deg)}40%{transform:rotate(-6deg)}50%{transform:rotate(10deg)}}
+#hello .hi .c1{color:#7fd3c6}
+#hello .sub{margin-top:1.2rem;color:#8fa5a1;font-size:.95rem;letter-spacing:.12em}
+#hello .bar{margin:2rem auto 0;width:min(420px,70vw);height:2px;background:rgba(127,211,198,.15);overflow:hidden;border-radius:2px}
+#hello .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fd3c6,#c98a2e);animation:load 2.6s ease forwards}
+@keyframes load{to{width:100%}}
 .rail{display:flex;align-items:center;gap:1rem;margin-top:2.4rem;color:#6f827f;font-size:.74rem;
 letter-spacing:.14em}
 .rail .rnum{font-family:ui-monospace,monospace;color:#7fd3c6;font-size:.9rem}
@@ -229,6 +267,14 @@ JS = """
 const secs = [...document.querySelectorAll('section')];
 const bg = document.getElementById('bg');
 const bgpar = document.getElementById('bgpar');
+const hello = document.getElementById('hello');
+if (hello) {
+  const byeHello = () => hello.classList.add('bye');
+  setTimeout(byeHello, 3000);
+  addEventListener('click', byeHello, { once: true });
+  addEventListener('wheel', byeHello, { once: true });
+  addEventListener('keydown', byeHello, { once: true });
+}
 const bar = document.getElementById('bar');
 const phone = document.getElementById('phone');
 const imgs = [...phone.querySelectorAll('img')];
@@ -356,20 +402,23 @@ def sec_html(s, idx):
     lead = '<p class="lead fade">%s</p>' % esc(s.get("lead", "")) if s.get("lead") else ""
 
     if kind == "hero":
-        return ('<section class="hero" id="%s" data-tone="%s">%s%s%s'
+        ambdiv = ('<div class="amb" style="background-image:url(%s)"></div>' % PHOTOS[s['amb']]) if s.get('amb') else ''
+        return ('<section class="hero" id="%s" data-tone="%s">%s%s%s%s'
                 '<p class="meta fade">%s</p></section>'
-                % (s["id"], tone, kick, t1, lead, esc(s.get("meta", ""))))
+                % (s["id"], tone, ambdiv, kick, t1, lead, esc(s.get("meta", ""))))
 
     if kind == "cards":
         cards = "".join(
             '<div class="mcard fade d%d"><h3>%s</h3><p>%s</p></div>' % (2 + i % 3, esc(t), esc(d))
             for i, (t, d) in enumerate(s.get("cards", [])))
-        return ('<section class="page rulepage" id="%s" data-tone="%s">'
+        ambdiv = ('<div class="amb" style="background-image:url(%s)"></div>' % PHOTOS[s['amb']]) if s.get('amb') else ''
+        ghost = '<div class="ghost" aria-hidden="true">%s</div>' % esc(s.get('num', ''))
+        return ('<section class="page rulepage" id="%s" data-tone="%s">%s%s'
                 '<div class="rvwrap"><div class="eyebrow fade">%s</div>'
                 '<h2 class="mask"><span>%s</span></h2>'
                 '<p class="lead fade d1">%s</p>'
                 '<div class="mgrid">%s</div></div></section>'
-                % (s["id"], esc(s.get("tone", "")), esc(s.get("kicker", "")), s["title"],
+                % (s["id"], esc(s.get("tone", "")), ambdiv, ghost, esc(s.get("kicker", "")), s["title"],
                    esc(s.get("lead", "")), cards))
 
     if kind == "split":
@@ -385,9 +434,11 @@ def sec_html(s, idx):
                 '<div class="rtag">%s</div><div class="rtag dim">%s</div></div>'
                 % (esc(s.get("num", "")), esc(s.get("kicker", "")), esc((s.get("facts") or [("", "")])[0][1])))
         cls = "split " + s.get("pos", "right")
-        return ('<section class="%s" id="%s" data-tone="%s" data-shot="%s">'
+        ambdiv = ('<div class="amb" style="background-image:url(%s)"></div>' % PHOTOS[s['amb']]) if s.get('amb') else ''
+        ghost = '<div class="ghost" aria-hidden="true">%s</div>' % esc(s.get('num', ''))
+        return ('<section class="%s" id="%s" data-tone="%s" data-shot="%s">%s%s'
                 '<div class="txt">%s%s%s%s%s%s</div><div class="slot"></div></section>'
-                % (cls, s["id"], tone, esc(s.get("shot", "")), kick, num + t1, lead, facts, cardhtml, rail))
+                % (cls, s["id"], tone, esc(s.get("shot", "")), ambdiv, ghost, kick, num + t1, lead, facts, cardhtml, rail))
 
     if kind == "gallery":
         figs = "".join(
@@ -415,8 +466,10 @@ def sec_html(s, idx):
         return ('<section class="stats" id="%s" data-tone="%s">%s%s<div class="grid">%s</div></section>'
                 % (s["id"], tone, kick, t1, cells))
 
-    return ('<section class="close" id="%s" data-tone="%s">%s%s%s</section>'
-            % (s["id"], tone, kick, t1, lead))
+    ambdiv = ('<div class="amb" style="background-image:url(%s)"></div>' % PHOTOS[s['amb']]) if s.get('amb') else ''
+    ghost = '<div class="ghost" aria-hidden="true">%s</div>' % esc(s.get('num', ''))
+    return ('<section class="close" id="%s" data-tone="%s">%s%s%s%s%s</section>'
+            % (s["id"], tone, ambdiv, ghost, kick, t1, lead))
 
 
 def build() -> str:
@@ -428,6 +481,7 @@ def build() -> str:
         "<title>安骑链 SafeRide · 演示</title>",
         "<style>" + CSS + "</style></head>",
         "<body>",
+        '<div id="hello" role="dialog" aria-label="欢迎"><div class="wrap"><div class="hi">你好，我是安骑链 <span class="c1">SafeRide</span> <span class="wave">👋</span></div><div class="sub">四维评分 · 可解释扣分 · 可申诉回滚 · 站长干预闭环</div><div class="bar"><i></i></div><p class="sub" style="margin-top:1.6rem">往下滑，看看我们把「安全」做成了什么 ↓</p></div></div>',
         '<div id="bg"></div><div id="bgpar" aria-hidden="true"><div class="b3"></div></div><div id="parts" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div id="bar"></div>',
         '<button id="fsbtn">全屏演示</button>',
         body,
